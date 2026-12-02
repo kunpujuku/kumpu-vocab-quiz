@@ -1,0 +1,1221 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>中学英単語テスト（中1〜中3） | 薫風塾</title>
+  <meta name="description" content="無料・ログイン不要。ブラウザでそのまま使える中学生向け英単語テスト（中1〜中3）。目標テスト日カウントダウン・苦手単語復習・発音確認対応。">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: 落ち着いた学習画面に合う明朝・ゴシック -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho:wght@600;700&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            paper: {
+              50: '#fdfcfa',
+              100: '#faf8f5',
+              200: '#f2ede4',
+              300: '#e4ddd0',
+            },
+            ink: {
+              900: '#1f2421',
+              700: '#3d4741',
+              500: '#647069',
+            },
+            kumpu: {
+              900: '#1d3529',
+              800: '#2c4c3b',
+              700: '#3a634d',
+              100: '#e9f0ec',
+            },
+            ochre: {
+              600: '#a67c2e',
+              500: '#c2953e',
+              100: '#f8f2e4',
+            }
+          },
+          fontFamily: {
+            sans: ['"Noto Sans JP"', '"Inter"', 'sans-serif'],
+            mincho: ['"Shippori Mincho"', 'serif'],
+            en: ['"Inter"', '"Noto Sans JP"', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #faf8f5;
+      color: #1f2421;
+      font-family: 'Noto Sans JP', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* 穏やかなアニメーション */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade {
+      animation: fadeIn 0.24s ease-out forwards;
+    }
+
+    /* 選択肢ボタンのキーボードバッジ */
+    .kbd-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 1.5rem;
+      height: 1.5rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      border-radius: 0.375rem;
+      border: 1px solid #d6cfc2;
+      background-color: #faf8f5;
+      color: #647069;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between antialiased selection:bg-kumpu-800 selection:text-white">
+
+  <!-- メインラッパー（読みやすい行長 max-w-[720px]） -->
+  <div class="w-full max-w-[720px] mx-auto px-4 sm:px-6 py-5 sm:py-8">
+
+    <!-- 1. 目標テスト日カウントダウンバー（常に上部に控えめに表示） -->
+    <section aria-label="目標テスト日カウントダウン" class="mb-5">
+      <div class="bg-paper-50 border border-paper-300 rounded-xl px-4 py-2.5 shadow-2xs flex flex-wrap items-center justify-between gap-2">
+        <div id="countdown-display" class="flex items-center gap-2 text-xs sm:text-sm font-medium text-ink-900">
+          <span>📅</span>
+          <span id="countdown-text">目標テスト日を設定する（未設定）</span>
+        </div>
+        <button id="toggle-countdown-edit" type="button" class="text-xs px-3 py-1.5 rounded-lg bg-paper-200 hover:bg-paper-300 text-ink-700 font-medium transition cursor-pointer">
+          設定
+        </button>
+      </div>
+
+      <!-- カウントダウン設定パネル（折りたたみ） -->
+      <div id="countdown-panel" class="hidden mt-2 bg-paper-50 border border-paper-300 rounded-xl p-4 shadow-sm animate-fade">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+          <div>
+            <label for="test-name-input" class="block text-xs font-medium text-ink-700 mb-1">テスト・目標名</label>
+            <input id="test-name-input" type="text" placeholder="例：期末テスト、学年末テスト、英検3級" class="w-full px-3 py-2 text-sm rounded-lg border border-paper-300 bg-white focus:outline-none focus:border-kumpu-800">
+          </div>
+          <div>
+            <label for="test-date-input" class="block text-xs font-medium text-ink-700 mb-1">テスト日</label>
+            <input id="test-date-input" type="date" class="w-full px-3 py-2 text-sm rounded-lg border border-paper-300 bg-white focus:outline-none focus:border-kumpu-800">
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <button id="clear-countdown-btn" type="button" class="text-xs text-ink-500 hover:text-red-700 underline cursor-pointer">
+            設定を解除する
+          </button>
+          <div class="flex gap-2">
+            <button id="cancel-countdown-btn" type="button" class="px-3.5 py-1.5 text-xs rounded-lg bg-paper-200 hover:bg-paper-300 text-ink-700 font-medium cursor-pointer">
+              閉じる
+            </button>
+            <button id="save-countdown-btn" type="button" class="px-4 py-1.5 text-xs rounded-lg bg-kumpu-800 hover:bg-kumpu-900 text-white font-medium cursor-pointer">
+              保存する
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ヘッダー -->
+    <header class="mb-6 pb-4 border-b border-paper-300 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+      <div>
+        <p class="text-xs font-medium tracking-widest text-kumpu-800 mb-1">KUMPU-JUKU VOCABULARY</p>
+        <h1 class="font-mincho text-xl sm:text-2xl font-bold text-ink-900 tracking-wide">
+          中学英単語テスト（中1〜中3）｜薫風塾
+        </h1>
+      </div>
+      <p class="text-xs text-ink-500">無料・ログイン不要・ブラウザ完結</p>
+    </header>
+
+    <!-- ==================== 画面A：スタート・設定画面 ==================== -->
+    <main id="screen-setup" class="space-y-5 animate-fade">
+      <div class="bg-paper-50 border border-paper-300 rounded-2xl p-5 sm:p-6 shadow-2xs space-y-5">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <!-- 学年・レベル -->
+          <div>
+            <label for="select-grade" class="block text-xs font-bold text-ink-700 mb-1.5">学年・出題範囲</label>
+            <select id="select-grade" class="w-full px-3 py-2.5 text-sm rounded-xl border border-paper-300 bg-white text-ink-900 focus:outline-none focus:border-kumpu-800 cursor-pointer">
+              <option value="all">全部（ランダム）</option>
+              <option value="1">中1 レベル</option>
+              <option value="2">中2 レベル</option>
+              <option value="3">中3 レベル</option>
+              <option value="weak">苦手単語から出題</option>
+            </select>
+          </div>
+
+          <!-- 出題数 -->
+          <div>
+            <label for="select-count" class="block text-xs font-bold text-ink-700 mb-1.5">出題数</label>
+            <select id="select-count" class="w-full px-3 py-2.5 text-sm rounded-xl border border-paper-300 bg-white text-ink-900 focus:outline-none focus:border-kumpu-800 cursor-pointer">
+              <option value="5">5問（サクッと確認）</option>
+              <option value="10" selected>10問（標準）</option>
+              <option value="20">20問（しっかり演習）</option>
+              <option value="30">30問（総仕上げ）</option>
+            </select>
+          </div>
+
+          <!-- 出題モード -->
+          <div>
+            <label for="select-mode" class="block text-xs font-bold text-ink-700 mb-1.5">出題モード</label>
+            <select id="select-mode" class="w-full px-3 py-2.5 text-sm rounded-xl border border-paper-300 bg-white text-ink-900 focus:outline-none focus:border-kumpu-800 cursor-pointer">
+              <option value="en2ja">英語 → 日本語（4択）</option>
+              <option value="ja2en">日本語 → 英語（スペル入力）</option>
+              <option value="mix">ミックス（4択＋スペル）</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- 判定オプション -->
+        <div class="pt-1 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-paper-200">
+          <label class="inline-flex items-center gap-2.5 text-xs sm:text-sm text-ink-700 cursor-pointer select-none">
+            <input id="strict-check" type="checkbox" checked class="w-4 h-4 accent-kumpu-800 rounded cursor-pointer">
+            <span>同音異綴りなどを厳密に判定</span>
+          </label>
+
+          <div class="text-xs text-ink-500 flex items-center gap-3">
+            <span id="vocab-count-badge">収録語数: 135語</span>
+            <span id="weak-count-badge" class="px-2 py-0.5 rounded-md bg-ochre-100 text-ochre-600 font-medium">苦手記録: 0語</span>
+          </div>
+        </div>
+
+        <!-- テスト開始ボタン -->
+        <button id="start-btn" type="button" class="w-full py-3.5 px-6 rounded-xl bg-kumpu-800 hover:bg-kumpu-900 active:scale-[0.99] text-white font-bold text-base shadow-sm transition cursor-pointer">
+          テストを始める
+        </button>
+      </div>
+
+      <!-- 苦手単語＆CSV管理パネル（折りたたみ式） -->
+      <details class="bg-paper-50 border border-paper-300 rounded-2xl p-4 sm:p-5 group">
+        <summary class="text-xs sm:text-sm font-bold text-ink-700 cursor-pointer list-none flex items-center justify-between">
+          <span>📂 苦手単語の書き出し・オリジナル単語CSVの読み込み</span>
+          <span class="text-ink-500 text-xs group-open:rotate-180 transition-transform">▼</span>
+        </summary>
+
+        <div class="mt-4 pt-4 border-t border-paper-200 space-y-4 text-xs sm:text-sm">
+          <!-- 苦手単語CSV書き出し -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-paper-100 p-3 rounded-xl border border-paper-200">
+            <div>
+              <p class="font-bold text-ink-900">苦手単語リスト（自動記録）</p>
+              <p class="text-xs text-ink-500 mt-0.5">間違えた単語は端末に記録され、復習やCSV保存ができます。</p>
+            </div>
+            <button id="export-weak-btn" type="button" class="px-3.5 py-2 rounded-lg bg-white hover:bg-paper-200 border border-paper-300 text-ink-900 text-xs font-medium transition cursor-pointer shrink-0">
+              苦手単語をCSVで保存
+            </button>
+          </div>
+
+          <!-- カスタムCSV読み込み -->
+          <div>
+            <p class="font-bold text-ink-900 mb-1">CSVから単語リストを追加・上書き</p>
+            <p class="text-xs text-ink-500 mb-2 leading-relaxed">
+              形式：<code class="bg-paper-200 px-1.5 py-0.5 rounded">en,ja,grade</code>（1行目にヘッダーがあっても可。gradeは 1 / 2 / 3）。読み込んだ単語はブラウザに保存されます。
+            </p>
+            <div class="flex flex-wrap items-center gap-2">
+              <label class="px-3.5 py-2 rounded-lg bg-kumpu-100 hover:bg-kumpu-800 hover:text-white text-kumpu-900 text-xs font-medium transition cursor-pointer">
+                <span>CSVファイルを選択</span>
+                <input id="csv-file-input" type="file" accept=".csv,text/csv" class="hidden">
+              </label>
+              <button id="reset-all-btn" type="button" class="px-3.5 py-2 rounded-lg bg-white hover:bg-red-50 border border-paper-300 hover:border-red-300 text-ink-700 hover:text-red-700 text-xs font-medium transition cursor-pointer">
+                リセット（保存データ削除）
+              </button>
+            </div>
+          </div>
+        </div>
+      </details>
+    </main>
+
+    <!-- ==================== 画面B：テスト演習画面 ==================== -->
+    <section id="screen-quiz" class="hidden space-y-4 animate-fade">
+      <!-- 進捗＆スコアバー -->
+      <div class="bg-paper-50 border border-paper-300 rounded-2xl p-4 shadow-2xs">
+        <div class="flex items-center justify-between text-xs sm:text-sm font-bold mb-2">
+          <div class="flex items-center gap-2">
+            <span id="quiz-progress-label" class="font-en text-kumpu-800">Q 1 / 10</span>
+            <span id="quiz-grade-tag" class="text-[11px] px-2 py-0.5 rounded bg-paper-200 text-ink-700 font-medium">中1</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <span id="quiz-score-label" class="text-ink-900">0 点</span>
+            <button id="quit-quiz-btn" type="button" class="text-xs font-normal text-ink-500 hover:text-ink-900 underline cursor-pointer">
+              中断する
+            </button>
+          </div>
+        </div>
+        <!-- プログレスバー -->
+        <div class="w-full h-2 bg-paper-200 rounded-full overflow-hidden">
+          <div id="quiz-progress-bar" class="h-full bg-kumpu-800 transition-all duration-300" style="width: 10%;"></div>
+        </div>
+      </div>
+
+      <!-- 問題カード -->
+      <div class="bg-paper-50 border border-paper-300 rounded-2xl p-5 sm:p-8 shadow-2xs">
+        <div class="flex items-center justify-between mb-3">
+          <span id="question-type-label" class="text-xs font-medium text-ink-500">意味として最も適切なものを選んでください</span>
+          <!-- 発音ボタン（英語出題時や解答後に有効） -->
+          <button id="speak-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-kumpu-100 hover:bg-kumpu-800 hover:text-white text-kumpu-900 text-xs font-medium transition cursor-pointer" title="英語の発音を聞く">
+            <span>🔊</span>
+            <span>発音を聞く</span>
+          </button>
+        </div>
+
+        <!-- 問題文表示 -->
+        <div class="py-4 sm:py-6 text-center">
+          <p id="question-text" class="font-en text-2xl sm:text-4xl font-bold text-ink-900 tracking-wide break-words">
+            example
+          </p>
+          <!-- ヒント表示エリア（スペル入力時） -->
+          <p id="hint-text" class="hidden mt-3 font-en text-sm sm:text-base text-ochre-600 font-semibold tracking-widest"></p>
+        </div>
+
+        <!-- 解答エリア1：4択モード -->
+        <div id="choices-container" class="grid grid-cols-1 gap-2.5 mt-2">
+          <!-- JSで4つの選択肢を生成 -->
+        </div>
+
+        <!-- 解答エリア2：スペル入力モード -->
+        <div id="spelling-container" class="hidden space-y-3 mt-2">
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="spelling-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="英単語を入力してください" class="flex-1 font-en text-lg px-4 py-3 rounded-xl border-2 border-paper-300 bg-white focus:outline-none focus:border-kumpu-800">
+            <button id="submit-spelling-btn" type="button" class="px-6 py-3 rounded-xl bg-kumpu-800 hover:bg-kumpu-900 text-white font-bold text-sm transition cursor-pointer shrink-0">
+              答える
+            </button>
+          </div>
+          <div class="flex items-center justify-between">
+            <button id="hint-btn" type="button" class="text-xs px-3 py-1.5 rounded-lg bg-ochre-100 hover:bg-ochre-500 hover:text-white text-ochre-600 font-medium transition cursor-pointer">
+              💡 ヒント（頭文字・文字数）
+            </button>
+            <span class="text-[11px] text-ink-500">Enterキーで解答・次へ進めます</span>
+          </div>
+        </div>
+
+        <!-- 判定フィードバック表示エリア -->
+        <div id="feedback-box" class="hidden mt-5 p-4 rounded-xl border animate-fade">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <p id="feedback-title" class="font-bold text-base mb-1">⭕ 正解！</p>
+              <p id="feedback-detail" class="text-sm text-ink-900"></p>
+            </div>
+            <button id="feedback-speak-btn" type="button" class="px-3 py-1.5 rounded-lg bg-white/80 hover:bg-white border border-paper-300 text-xs font-medium text-ink-900 shrink-0 cursor-pointer">
+              🔊 発音
+            </button>
+          </div>
+        </div>
+
+        <!-- 下部ナビ（スキップ / 次の問題へ） -->
+        <div class="mt-6 pt-4 border-t border-paper-200 flex items-center justify-between">
+          <button id="skip-btn" type="button" class="px-4 py-2 rounded-lg text-xs sm:text-sm text-ink-500 hover:text-ink-900 hover:bg-paper-200 transition cursor-pointer">
+            わからない（スキップ）
+          </button>
+          <button id="next-btn" type="button" class="hidden px-6 py-2.5 rounded-xl bg-kumpu-800 hover:bg-kumpu-900 text-white font-bold text-sm transition cursor-pointer">
+            次の問題へ →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 画面C：結果・振り返り画面 ==================== -->
+    <section id="screen-result" class="hidden space-y-5 animate-fade">
+      <div class="bg-paper-50 border border-paper-300 rounded-2xl p-6 text-center shadow-2xs">
+        <p class="text-xs font-bold tracking-widest text-kumpu-800 mb-1">RESULT</p>
+        <h2 class="font-mincho text-xl sm:text-2xl font-bold text-ink-900 mb-3">テスト結果</h2>
+
+        <div class="my-4 inline-flex items-baseline gap-2 bg-paper-100 border border-paper-300 px-6 py-3 rounded-2xl">
+          <span id="result-score" class="font-en text-3xl sm:text-4xl font-bold text-kumpu-800">8 / 10</span>
+          <span id="result-percent" class="text-sm font-bold text-ink-700">（正答率 80%）</span>
+        </div>
+
+        <p id="result-message" class="text-sm text-ink-700 mb-5">おつかれさまでした！間違えた単語を復習して定着させましょう。</p>
+
+        <!-- アクションボタン群 -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm">
+          <!-- 間違えた単語だけ再挑戦 -->
+          <button id="retry-wrong-btn" type="button" class="hidden py-3 px-4 rounded-xl bg-ochre-600 hover:bg-ochre-500 text-white font-bold transition cursor-pointer">
+            🔁 間違えた単語だけ再挑戦
+          </button>
+
+          <!-- Blueskyに結果を投稿 -->
+          <a id="bsky-result-btn" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[#0285FF] hover:bg-[#006ce0] text-white font-bold transition">
+            <svg class="w-4 h-4 fill-current" viewBox="0 0 568 501" xmlns="http://www.w3.org/2000/svg">
+              <path d="M123.121 33.6637C188.241 82.5526 258.281 181.681 284 234.873C309.719 181.681 379.759 82.5526 444.879 33.6637C491.866 -1.61183 568 -28.9064 568 57.9464C568 75.2916 558.055 203.659 552.222 224.501C531.947 296.954 458.067 315.434 392.347 304.249C507.222 323.8 536.444 388.56 473.333 453.32C353.473 576.312 301.061 422.461 287.631 383.039C285.169 375.812 284.017 372.431 284 375.306C283.983 372.431 282.831 375.812 280.369 383.039C266.939 422.461 214.527 576.312 94.6667 453.32C31.5556 388.56 60.7778 323.8 175.653 304.249C109.933 315.434 36.0535 296.954 15.7778 224.501C9.94525 203.659 0 75.2916 0 57.9464C0 -28.9064 76.1345 -1.61183 123.121 33.6637Z"/>
+            </svg>
+            <span>Blueskyに結果を投稿</span>
+          </a>
+
+          <!-- 結果をコピー -->
+          <button id="copy-result-btn" type="button" class="py-3 px-4 rounded-xl bg-paper-200 hover:bg-paper-300 text-ink-900 font-bold transition cursor-pointer">
+            📋 結果をコピー
+          </button>
+
+          <!-- トップへ戻る -->
+          <button id="back-setup-btn" type="button" class="py-3 px-4 rounded-xl bg-kumpu-800 hover:bg-kumpu-900 text-white font-bold transition cursor-pointer">
+            最初の画面に戻る
+          </button>
+        </div>
+      </div>
+
+      <!-- 出題一覧・振り返りリスト -->
+      <div class="bg-paper-50 border border-paper-300 rounded-2xl p-5 shadow-2xs">
+        <h3 class="text-sm font-bold text-ink-900 mb-3">今回の出題と振り返り</h3>
+        <div id="result-list" class="divide-y divide-paper-200">
+          <!-- JSで一覧を生成 -->
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- トースト通知 -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-200 translate-y-3 w-max max-w-[90vw]">
+    <div id="toast-inner" class="bg-ink-900 text-white text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-lg">
+      通知メッセージ
+    </div>
+  </div>
+
+  <!-- カスタム確認モーダル（confirm()不使用） -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-ink-900/60 backdrop-blur-2xs">
+    <div class="bg-paper-50 border border-paper-300 rounded-2xl max-w-sm w-full p-5 shadow-xl animate-fade">
+      <h3 class="font-bold text-base text-ink-900 mb-2">保存データをリセットしますか？</h3>
+      <p class="text-xs sm:text-sm text-ink-700 mb-5 leading-relaxed">
+        読み込んだカスタムCSV・苦手単語の記録・目標テスト日の設定がすべて初期状態に戻ります。
+      </p>
+      <div class="flex justify-end gap-2">
+        <button id="confirm-cancel-btn" type="button" class="px-4 py-2 rounded-lg bg-paper-200 hover:bg-paper-300 text-ink-900 text-xs sm:text-sm font-medium cursor-pointer">
+          キャンセル
+        </button>
+        <button id="confirm-ok-btn" type="button" class="px-4 py-2 rounded-lg bg-red-700 hover:bg-red-800 text-white text-xs sm:text-sm font-medium cursor-pointer">
+          リセットする
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- フッター -->
+  <footer class="w-full max-w-[720px] mx-auto px-4 sm:px-6 py-6 border-t border-paper-300 text-xs text-ink-500 space-y-2">
+    <p class="leading-relaxed">
+      <strong class="text-ink-700">使い方：</strong>学年と出題数・モードを選んで「テストを始める」を押してください。4択は数字キー（1〜4）、スペル入力はEnterキーでも操作できます。
+    </p>
+    <p class="leading-relaxed">
+      このアプリはすべてブラウザ上で動作し、個人情報や回答はサーバーに送信されません。
+    </p>
+    <p class="pt-1">
+      © 薫風塾 ｜ <a href="https://taka970.wixsite.com/mysite" target="_blank" rel="noopener noreferrer" class="underline hover:text-kumpu-800">公式サイト</a>
+    </p>
+  </footer>
+
+  <script>
+    /**
+     * 標準収録英単語データベース（中1〜中3：計135語）
+     */
+    const DEFAULT_VOCAB = [
+      // === 中1（45語） ===
+      { en: "always", ja: "いつも", grade: 1 },
+      { en: "usually", ja: "たいてい", grade: 1 },
+      { en: "often", ja: "しばしば、よく", grade: 1 },
+      { en: "sometimes", ja: "ときどき", grade: 1 },
+      { en: "never", ja: "決して〜ない", grade: 1 },
+      { en: "breakfast", ja: "朝食", grade: 1 },
+      { en: "lunch", ja: "昼食", grade: 1 },
+      { en: "dinner", ja: "夕食", grade: 1 },
+      { en: "library", ja: "図書館", grade: 1 },
+      { en: "station", ja: "駅", grade: 1 },
+      { en: "hospital", ja: "病院", grade: 1 },
+      { en: "country", ja: "国、いなか", grade: 1 },
+      { en: "season", ja: "季節", grade: 1 },
+      { en: "spring", ja: "春", grade: 1 },
+      { en: "summer", ja: "夏", grade: 1 },
+      { en: "autumn", ja: "秋", grade: 1 },
+      { en: "winter", ja: "冬", grade: 1 },
+      { en: "weather", ja: "天気", grade: 1 },
+      { en: "cloudy", ja: "くもりの", grade: 1 },
+      { en: "windy", ja: "風の強い", grade: 1 },
+      { en: "subject", ja: "教科、話題", grade: 1 },
+      { en: "science", ja: "理科、科学", grade: 1 },
+      { en: "history", ja: "歴史", grade: 1 },
+      { en: "language", ja: "言語", grade: 1 },
+      { en: "dictionary", ja: "辞書", grade: 1 },
+      { en: "homework", ja: "宿題", grade: 1 },
+      { en: "practice", ja: "練習する、練習", grade: 1 },
+      { en: "study", ja: "勉強する", grade: 1 },
+      { en: "teach", ja: "教える", grade: 1 },
+      { en: "learn", ja: "学ぶ", grade: 1 },
+      { en: "write", ja: "書く", grade: 1 },
+      { en: "speak", ja: "話す", grade: 1 },
+      { en: "listen", ja: "聞く", grade: 1 },
+      { en: "watch", ja: "見る、腕時計", grade: 1 },
+      { en: "visit", ja: "訪れる", grade: 1 },
+      { en: "enjoy", ja: "楽しむ", grade: 1 },
+      { en: "help", ja: "手伝う、助ける", grade: 1 },
+      { en: "famous", ja: "有名な", grade: 1 },
+      { en: "popular", ja: "人気のある", grade: 1 },
+      { en: "delicious", ja: "おいしい", grade: 1 },
+      { en: "interesting", ja: "興味深い、おもしろい", grade: 1 },
+      { en: "important", ja: "重要な、大切な", grade: 1 },
+      { en: "different", ja: "違った、異なる", grade: 1 },
+      { en: "together", ja: "一緒に", grade: 1 },
+      { en: "tomorrow", ja: "明日", grade: 1 },
+
+      // === 中2（45語） ===
+      { en: "arrive", ja: "到着する", grade: 2 },
+      { en: "leave", ja: "出発する、残す", grade: 2 },
+      { en: "return", ja: "戻る、返す", grade: 2 },
+      { en: "stay", ja: "滞在する", grade: 2 },
+      { en: "travel", ja: "旅行する", grade: 2 },
+      { en: "abroad", ja: "外国へ、海外で", grade: 2 },
+      { en: "foreign", ja: "外国の", grade: 2 },
+      { en: "culture", ja: "文化", grade: 2 },
+      { en: "tradition", ja: "伝統", grade: 2 },
+      { en: "festival", ja: "祭り", grade: 2 },
+      { en: "experience", ja: "経験、体験する", grade: 2 },
+      { en: "future", ja: "未来、将来", grade: 2 },
+      { en: "dream", ja: "夢、夢を見る", grade: 2 },
+      { en: "decide", ja: "決める、決心する", grade: 2 },
+      { en: "believe", ja: "信じる", grade: 2 },
+      { en: "understand", ja: "理解する", grade: 2 },
+      { en: "remember", ja: "覚えている、思い出す", grade: 2 },
+      { en: "forget", ja: "忘れる", grade: 2 },
+      { en: "explain", ja: "説明する", grade: 2 },
+      { en: "introduce", ja: "紹介する", grade: 2 },
+      { en: "invite", ja: "招待する", grade: 2 },
+      { en: "prepare", ja: "準備する", grade: 2 },
+      { en: "choose", ja: "選ぶ", grade: 2 },
+      { en: "receive", ja: "受け取る", grade: 2 },
+      { en: "send", ja: "送る", grade: 2 },
+      { en: "bring", ja: "持ってくる", grade: 2 },
+      { en: "carry", ja: "運ぶ", grade: 2 },
+      { en: "build", ja: "建てる", grade: 2 },
+      { en: "become", ja: "〜になる", grade: 2 },
+      { en: "change", ja: "変える、変わる", grade: 2 },
+      { en: "grow", ja: "成長する、育てる", grade: 2 },
+      { en: "health", ja: "健康", grade: 2 },
+      { en: "medicine", ja: "薬、医学", grade: 2 },
+      { en: "problem", ja: "問題", grade: 2 },
+      { en: "reason", ja: "理由", grade: 2 },
+      { en: "opinion", ja: "意見", grade: 2 },
+      { en: "message", ja: "伝言、メッセージ", grade: 2 },
+      { en: "newspaper", ja: "新聞", grade: 2 },
+      { en: "magazine", ja: "雑誌", grade: 2 },
+      { en: "necessary", ja: "必要な", grade: 2 },
+      { en: "possible", ja: "可能な", grade: 2 },
+      { en: "useful", ja: "役に立つ", grade: 2 },
+      { en: "careful", ja: "注意深い", grade: 2 },
+      { en: "polite", ja: "礼儀正しい", grade: 2 },
+      { en: "already", ja: "すでに、もう", grade: 2 },
+
+      // === 中3（45語） ===
+      { en: "achieve", ja: "達成する", grade: 3 },
+      { en: "succeed", ja: "成功する", grade: 3 },
+      { en: "improve", ja: "向上させる、改善する", grade: 3 },
+      { en: "develop", ja: "発達させる、開発する", grade: 3 },
+      { en: "create", ja: "創造する、作り出す", grade: 3 },
+      { en: "discover", ja: "発見する", grade: 3 },
+      { en: "invent", ja: "発明する", grade: 3 },
+      { en: "research", ja: "研究、調査する", grade: 3 },
+      { en: "knowledge", ja: "知識", grade: 3 },
+      { en: "effort", ja: "努力", grade: 3 },
+      { en: "courage", ja: "勇気", grade: 3 },
+      { en: "peace", ja: "平和", grade: 3 },
+      { en: "society", ja: "社会", grade: 3 },
+      { en: "environment", ja: "環境", grade: 3 },
+      { en: "nature", ja: "自然、性質", grade: 3 },
+      { en: "resource", ja: "資源", grade: 3 },
+      { en: "energy", ja: "エネルギー、活力", grade: 3 },
+      { en: "protect", ja: "守る、保護する", grade: 3 },
+      { en: "reduce", ja: "減らす", grade: 3 },
+      { en: "reuse", ja: "再利用する", grade: 3 },
+      { en: "recycle", ja: "再生利用する", grade: 3 },
+      { en: "population", ja: "人口", grade: 3 },
+      { en: "government", ja: "政府", grade: 3 },
+      { en: "international", ja: "国際的な", grade: 3 },
+      { en: "communicate", ja: "意思疎通する、伝える", grade: 3 },
+      { en: "express", ja: "表現する", grade: 3 },
+      { en: "describe", ja: "描写する、説明する", grade: 3 },
+      { en: "suggest", ja: "提案する", grade: 3 },
+      { en: "encourage", ja: "励ます、勇気づける", grade: 3 },
+      { en: "respect", ja: "尊敬する、尊重する", grade: 3 },
+      { en: "support", ja: "支える、支持する", grade: 3 },
+      { en: "accept", ja: "受け入れる", grade: 3 },
+      { en: "realize", ja: "気づく、実現する", grade: 3 },
+      { en: "continue", ja: "続ける", grade: 3 },
+      { en: "solve", ja: "解決する", grade: 3 },
+      { en: "cause", ja: "原因、引き起こす", grade: 3 },
+      { en: "effect", ja: "効果、影響", grade: 3 },
+      { en: "advantage", ja: "利点、有利", grade: 3 },
+      { en: "opportunity", ja: "機会、チャンス", grade: 3 },
+      { en: "purpose", ja: "目的", grade: 3 },
+      { en: "result", ja: "結果", grade: 3 },
+      { en: "various", ja: "さまざまな", grade: 3 },
+      { en: "common", ja: "共通の、普通の", grade: 3 },
+      { en: "serious", ja: "深刻な、真剣な", grade: 3 },
+      { en: "recently", ja: "最近", grade: 3 }
+    ];
+
+    // LocalStorage キー
+    const KEYS = {
+      CUSTOM_VOCAB: 'kumpu_word_custom_vocab_v1',
+      WEAK_WORDS: 'kumpu_word_weak_words_v1',
+      COUNTDOWN: 'kumpu_word_countdown_v1'
+    };
+
+    // アプリ状態
+    let vocabList = [...DEFAULT_VOCAB];
+    let weakWordsMap = {}; // { [enLower]: { en, ja, grade, missCount } }
+    let countdownData = null; // { name, date }
+
+    // クイズ進行状態
+    let quizQueue = [];
+    let currentIndex = 0;
+    let score = 0;
+    let isAnswered = false;
+    let currentQuestionMode = 'en2ja';
+    let sessionResults = []; // [{ word, mode, userAnswer, isCorrect }]
+
+    // ユーティリティ：トースト表示
+    let toastTimeout = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-inner').textContent = msg;
+      toast.classList.remove('opacity-0', 'translate-y-3');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', 'translate-y-3');
+      }, 2400);
+    }
+
+    // 英語発音（Web Speech API：通信量ゼロ）
+    function speakEnglish(text) {
+      if (!('speechSynthesis' in window)) {
+        showToast('お使いのブラウザは音声読み上げに対応していません');
+        return;
+      }
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'en-US';
+        utter.rate = 0.92; // 中学生にも聞き取りやすい少し落ち着いた速度
+        window.speechSynthesis.speak(utter);
+      } catch (e) {
+        console.warn('Speech error:', e);
+      }
+    }
+
+    // LocalStorage 読み込み
+    function loadSavedData() {
+      try {
+        const savedCustom = localStorage.getItem(KEYS.CUSTOM_VOCAB);
+        if (savedCustom) {
+          const parsed = JSON.parse(savedCustom);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            vocabList = parsed;
+          }
+        }
+        const savedWeak = localStorage.getItem(KEYS.WEAK_WORDS);
+        if (savedWeak) {
+          weakWordsMap = JSON.parse(savedWeak) || {};
+        }
+        const savedCountdown = localStorage.getItem(KEYS.COUNTDOWN);
+        if (savedCountdown) {
+          countdownData = JSON.parse(savedCountdown);
+        }
+      } catch (e) {
+        console.warn('Storage load error:', e);
+      }
+    }
+
+    // 画面上の統計バッジ更新
+    function updateStatsBadges() {
+      document.getElementById('vocab-count-badge').textContent = `収録語数: ${vocabList.length}語`;
+      const weakCount = Object.keys(weakWordsMap).length;
+      document.getElementById('weak-count-badge').textContent = `苦手記録: ${weakCount}語`;
+    }
+
+    // カウントダウン表示更新
+    function renderCountdown() {
+      const textEl = document.getElementById('countdown-text');
+      const nameInput = document.getElementById('test-name-input');
+      const dateInput = document.getElementById('test-date-input');
+
+      if (!countdownData || !countdownData.date) {
+        textEl.innerHTML = '目標テスト日を設定する（未設定）';
+        nameInput.value = '';
+        dateInput.value = '';
+        return;
+      }
+
+      nameInput.value = countdownData.name || '';
+      dateInput.value = countdownData.date;
+
+      const label = countdownData.name ? countdownData.name : '目標テスト';
+      const [y, m, d] = countdownData.date.split('-').map(Number);
+      const target = new Date(y, m - 1, d);
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+      const diffMs = target.getTime() - today.getTime();
+      const diffDays = Math.round(diffMs / (1000 * 60 * 60 * 24));
+      const dateShort = `${m}/${d}`;
+
+      if (diffDays > 0) {
+        textEl.innerHTML = `<span class="text-kumpu-800 font-bold">${escapeHtml(label)}</span>まで あと <span class="font-en text-base font-bold text-ochre-600">${diffDays}</span> 日（${dateShort}）`;
+      } else if (diffDays === 0) {
+        textEl.innerHTML = `<span class="text-kumpu-800 font-bold">${escapeHtml(label)}</span>（${dateShort}）— <span class="text-ochre-600 font-bold">今日がテスト当日！</span>`;
+      } else {
+        textEl.innerHTML = `<span class="text-kumpu-800 font-bold">${escapeHtml(label)}</span>（${dateShort}）— おつかれさま（終了）`;
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (s) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[s]));
+    }
+
+    // 配列シャッフル（Fisher-Yates）
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // 画面切り替え
+    function showScreen(screenId) {
+      ['screen-setup', 'screen-quiz', 'screen-result'].forEach((id) => {
+        document.getElementById(id).classList.toggle('hidden', id !== screenId);
+      });
+    }
+
+    // テスト開始（通常 or 復習リスト指定）
+    function startQuiz(customPool = null) {
+      const gradeVal = document.getElementById('select-grade').value;
+      const countVal = parseInt(document.getElementById('select-count').value, 10);
+
+      let pool = [];
+      if (customPool) {
+        pool = [...customPool];
+      } else if (gradeVal === 'weak') {
+        pool = Object.values(weakWordsMap);
+        if (pool.length === 0) {
+          showToast('まだ苦手単語の記録がありません。まずは通常のテストに挑戦しましょう！');
+          return;
+        }
+      } else if (gradeVal === 'all') {
+        pool = [...vocabList];
+      } else {
+        const gNum = parseInt(gradeVal, 10);
+        pool = vocabList.filter((w) => Number(w.grade) === gNum);
+      }
+
+      if (pool.length === 0) {
+        showToast('選択された条件の単語が見つかりませんでした');
+        return;
+      }
+
+      const shuffled = shuffleArray(pool);
+      quizQueue = customPool ? shuffled : shuffled.slice(0, Math.min(countVal, shuffled.length));
+      currentIndex = 0;
+      score = 0;
+      sessionResults = [];
+
+      showScreen('screen-quiz');
+      renderQuestion();
+    }
+
+    // 現在の問題を描画
+    function renderQuestion() {
+      isAnswered = false;
+      const item = quizQueue[currentIndex];
+      const total = quizQueue.length;
+      const selectedMode = document.getElementById('select-mode').value;
+
+      // 出題モード決定
+      if (selectedMode === 'mix') {
+        currentQuestionMode = currentIndex % 2 === 0 ? 'en2ja' : 'ja2en';
+      } else {
+        currentQuestionMode = selectedMode;
+      }
+
+      // 進捗・スコア更新
+      document.getElementById('quiz-progress-label').textContent = `Q ${currentIndex + 1} / ${total}`;
+      document.getElementById('quiz-grade-tag').textContent = item.grade ? `中${item.grade}` : '単語';
+      document.getElementById('quiz-score-label').textContent = `${score} 点`;
+      document.getElementById('quiz-progress-bar').style.width = `${((currentIndex + 1) / total) * 100}%`;
+
+      // UIリセット
+      document.getElementById('feedback-box').classList.add('hidden');
+      document.getElementById('next-btn').classList.add('hidden');
+      document.getElementById('skip-btn').classList.remove('hidden');
+      document.getElementById('hint-text').classList.add('hidden');
+      document.getElementById('hint-text').textContent = '';
+
+      const speakBtn = document.getElementById('speak-btn');
+      const questionText = document.getElementById('question-text');
+      const typeLabel = document.getElementById('question-type-label');
+      const choicesBox = document.getElementById('choices-container');
+      const spellingBox = document.getElementById('spelling-container');
+
+      if (currentQuestionMode === 'en2ja') {
+        // 英語 → 日本語（4択）
+        typeLabel.textContent = '意味として最も適切なものを選んでください（1〜4キー対応）';
+        questionText.textContent = item.en;
+        questionText.classList.add('font-en');
+        speakBtn.classList.remove('hidden');
+
+        choicesBox.classList.remove('hidden');
+        spellingBox.classList.add('hidden');
+
+        // ダミー選択肢3つ作成
+        const distractors = shuffleArray(
+          vocabList.filter((w) => w.en.toLowerCase() !== item.en.toLowerCase())
+        ).slice(0, 3);
+        const options = shuffleArray([item, ...distractors]);
+
+        choicesBox.innerHTML = '';
+        options.forEach((opt, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.dataset.choiceIndex = String(idx);
+          btn.dataset.isCorrect = String(opt.en.toLowerCase() === item.en.toLowerCase());
+          btn.className = 'choice-btn w-full text-left px-4 py-3.5 rounded-xl border border-paper-300 bg-white hover:border-kumpu-800 hover:bg-kumpu-100/40 transition flex items-center gap-3 cursor-pointer';
+          btn.innerHTML = `
+            <span class="kbd-badge shrink-0">${idx + 1}</span>
+            <span class="text-sm sm:text-base font-medium text-ink-900">${escapeHtml(opt.ja)}</span>
+          `;
+          btn.addEventListener('click', () => handleChoiceAnswer(opt, btn));
+          choicesBox.appendChild(btn);
+        });
+      } else {
+        // 日本語 → 英語（スペル入力）
+        typeLabel.textContent = '日本語に合う英単語を入力してください';
+        questionText.textContent = item.ja;
+        questionText.classList.remove('font-en');
+        // スペル問題では答えがバレないよう解答前は発音ボタンを隠す
+        speakBtn.classList.add('hidden');
+
+        choicesBox.classList.add('hidden');
+        spellingBox.classList.remove('hidden');
+
+        const input = document.getElementById('spelling-input');
+        input.value = '';
+        input.disabled = false;
+        document.getElementById('submit-spelling-btn').disabled = false;
+        setTimeout(() => input.focus(), 30);
+      }
+    }
+
+    // 4択モードの解答処理
+    function handleChoiceAnswer(selectedOpt, clickedBtn) {
+      if (isAnswered) return;
+      isAnswered = true;
+
+      const item = quizQueue[currentIndex];
+      const isCorrect = selectedOpt.en.toLowerCase() === item.en.toLowerCase();
+
+      // ボタンの見た目更新
+      document.querySelectorAll('.choice-btn').forEach((btn) => {
+        btn.disabled = true;
+        if (btn.dataset.isCorrect === 'true') {
+          btn.classList.remove('bg-white', 'border-paper-300');
+          btn.classList.add('bg-emerald-50', 'border-emerald-600', 'ring-1', 'ring-emerald-600');
+        } else if (btn === clickedBtn && !isCorrect) {
+          btn.classList.remove('bg-white', 'border-paper-300');
+          btn.classList.add('bg-red-50', 'border-red-500');
+        }
+      });
+
+      finalizeQuestion(isCorrect, selectedOpt.ja);
+    }
+
+    // スペル入力モードの解答処理
+    function handleSpellingAnswer() {
+      if (isAnswered) return;
+      const input = document.getElementById('spelling-input');
+      const rawVal = input.value.trim();
+      if (!rawVal) {
+        input.focus();
+        return;
+      }
+
+      isAnswered = true;
+      input.disabled = true;
+      document.getElementById('submit-spelling-btn').disabled = true;
+
+      const item = quizQueue[currentIndex];
+      const strict = document.getElementById('strict-check').checked;
+      const userNorm = rawVal.toLowerCase();
+      const targetNorm = item.en.trim().toLowerCase();
+
+      let isCorrect = false;
+      if (strict) {
+        isCorrect = userNorm === targetNorm;
+      } else {
+        // 緩やか判定：ハイフン・空白・アポストロフィの違いを許容
+        const cleanUser = userNorm.replace(/[\s\-']/g, '');
+        const cleanTarget = targetNorm.replace(/[\s\-']/g, '');
+        isCorrect = cleanUser === cleanTarget;
+      }
+
+      finalizeQuestion(isCorrect, rawVal);
+    }
+
+    // スキップ処理
+    function handleSkip() {
+      if (isAnswered) return;
+      isAnswered = true;
+
+      if (currentQuestionMode === 'en2ja') {
+        document.querySelectorAll('.choice-btn').forEach((btn) => {
+          btn.disabled = true;
+          if (btn.dataset.isCorrect === 'true') {
+            btn.classList.remove('bg-white', 'border-paper-300');
+            btn.classList.add('bg-emerald-50', 'border-emerald-600');
+          }
+        });
+      } else {
+        document.getElementById('spelling-input').disabled = true;
+        document.getElementById('submit-spelling-btn').disabled = true;
+      }
+
+      finalizeQuestion(false, '（スキップ）');
+    }
+
+    // 正誤記録・フィードバック表示
+    function finalizeQuestion(isCorrect, userAnswerText) {
+      const item = quizQueue[currentIndex];
+      const key = item.en.toLowerCase();
+
+      if (isCorrect) {
+        score += 1;
+        // 正解したら苦手単語リストから解除（定着したため）
+        if (weakWordsMap[key]) {
+          delete weakWordsMap[key];
+          saveWeakWords();
+        }
+      } else {
+        // 不正解・スキップなら苦手単語リストへ追加
+        weakWordsMap[key] = {
+          en: item.en,
+          ja: item.ja,
+          grade: item.grade || 1,
+          missCount: (weakWordsMap[key]?.missCount || 0) + 1
+        };
+        saveWeakWords();
+      }
+
+      sessionResults.push({
+        word: item,
+        mode: currentQuestionMode,
+        userAnswer: userAnswerText,
+        isCorrect
+      });
+
+      document.getElementById('quiz-score-label').textContent = `${score} 点`;
+
+      const fbBox = document.getElementById('feedback-box');
+      const fbTitle = document.getElementById('feedback-title');
+      const fbDetail = document.getElementById('feedback-detail');
+
+      fbBox.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-300', 'bg-red-50', 'border-red-300');
+      if (isCorrect) {
+        fbBox.classList.add('bg-emerald-50', 'border-emerald-300');
+        fbTitle.textContent = '⭕ 正解！';
+        fbTitle.className = 'font-bold text-base mb-1 text-emerald-800';
+      } else {
+        fbBox.classList.add('bg-red-50', 'border-red-300');
+        fbTitle.textContent = '❌ 惜しい！確認しよう';
+        fbTitle.className = 'font-bold text-base mb-1 text-red-800';
+      }
+
+      fbDetail.innerHTML = `<span class="font-en font-bold">${escapeHtml(item.en)}</span> ： ${escapeHtml(item.ja)}`;
+
+      document.getElementById('skip-btn').classList.add('hidden');
+      const nextBtn = document.getElementById('next-btn');
+      nextBtn.textContent = currentIndex + 1 < quizQueue.length ? '次の問題へ →' : '結果を見る →';
+      nextBtn.classList.remove('hidden');
+    }
+
+    // 苦手単語をLocalStorageに保存
+    function saveWeakWords() {
+      try {
+        localStorage.setItem(KEYS.WEAK_WORDS, JSON.stringify(weakWordsMap));
+        updateStatsBadges();
+      } catch (e) {
+        console.warn('Weak words save error:', e);
+      }
+    }
+
+    // 結果画面の表示
+    function showResults() {
+      showScreen('screen-result');
+      const total = sessionResults.length;
+      const percent = Math.round((score / total) * 100);
+
+      document.getElementById('result-score').textContent = `${score} / ${total}`;
+      document.getElementById('result-percent').textContent = `（正答率 ${percent}%）`;
+
+      let msg = 'おつかれさまでした！間違えた単語を復習して定着させましょう。';
+      if (percent === 100) msg = '全問正解！素晴らしい仕上がりです✨';
+      else if (percent >= 80) msg = 'とてもよくできました！あと少しで完璧です。';
+      document.getElementById('result-message').textContent = msg;
+
+      // 間違えた単語抽出
+      const wrongItems = sessionResults.filter((r) => !r.isCorrect).map((r) => r.word);
+      const retryBtn = document.getElementById('retry-wrong-btn');
+      if (wrongItems.length > 0) {
+        retryBtn.classList.remove('hidden');
+        retryBtn.textContent = `🔁 間違えた単語だけ再挑戦（${wrongItems.length}語）`;
+        retryBtn.onclick = () => startQuiz(wrongItems);
+      } else {
+        retryBtn.classList.add('hidden');
+      }
+
+      // 振り返りリスト描画
+      const listEl = document.getElementById('result-list');
+      listEl.innerHTML = '';
+      sessionResults.forEach((res) => {
+        const row = document.createElement('div');
+        row.className = 'py-3 flex items-center justify-between gap-3';
+        row.innerHTML = `
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="text-sm">${res.isCorrect ? '✅' : '❌'}</span>
+              <span class="font-en font-bold text-base text-ink-900">${escapeHtml(res.word.en)}</span>
+              <span class="text-xs text-ink-500">（中${res.word.grade || 1}）</span>
+            </div>
+            <p class="text-xs sm:text-sm text-ink-700 mt-0.5 pl-6">${escapeHtml(res.word.ja)}</p>
+            ${!res.isCorrect ? `<p class="text-xs text-red-700 mt-0.5 pl-6">あなたの解答：${escapeHtml(res.userAnswer)}</p>` : ''}
+          </div>
+          <button type="button" class="speak-row-btn px-2.5 py-1.5 rounded-lg bg-paper-200 hover:bg-kumpu-800 hover:text-white text-ink-900 text-xs font-medium shrink-0 transition cursor-pointer" title="発音を聞く">
+            🔊
+          </button>
+        `;
+        row.querySelector('.speak-row-btn').addEventListener('click', () => speakEnglish(res.word.en));
+        listEl.appendChild(row);
+      });
+
+      // Blueskyシェア用テキスト生成
+      const gradeLabel = document.getElementById('select-grade').selectedOptions[0].text;
+      let countdownLine = '';
+      if (countdownData && countdownData.date) {
+        const [y, m, d] = countdownData.date.split('-').map(Number);
+        const target = new Date(y, m - 1, d);
+        const now = new Date();
+        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const diffDays = Math.round((target.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+        const tName = countdownData.name || 'テスト';
+        if (diffDays > 0) countdownLine = `\n📅 ${tName}まであと${diffDays}日`;
+      }
+
+      const shareText = `📘 薫風塾 中学英単語テスト\n範囲：${gradeLabel}\n結果：${score} / ${total}問正解（${percent}%）${countdownLine}\n\n#薫風塾 #英単語テスト\nhttps://kunpujuku.github.io/word/`;
+      document.getElementById('bsky-result-btn').href = `https://bsky.app/intent/compose?text=${encodeURIComponent(shareText)}`;
+
+      // 結果コピーボタン
+      document.getElementById('copy-result-btn').onclick = () => {
+        const textarea = document.createElement('textarea');
+        textarea.value = shareText;
+        document.body.appendChild(textarea);
+        textarea.select();
+        try {
+          document.execCommand('copy');
+          showToast('結果をクリップボードにコピーしました！');
+        } catch (e) {
+          showToast('コピーに失敗しました');
+        }
+        document.body.removeChild(textarea);
+      };
+    }
+
+    // CSVパース（en,ja,grade）
+    function parseCsvText(text) {
+      const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+      const parsed = [];
+      lines.forEach((line, idx) => {
+        const parts = line.split(',').map((p) => p.trim().replace(/^["']|["']$/g, ''));
+        if (parts.length < 2) return;
+        const [en, ja, gradeRaw] = parts;
+        // 1行目がヘッダーならスキップ
+        if (idx === 0 && en.toLowerCase() === 'en' && (ja === 'ja' || ja === '日本語')) return;
+        if (!en || !ja) return;
+        const gradeNum = parseInt(gradeRaw, 10);
+        parsed.push({
+          en,
+          ja,
+          grade: [1, 2, 3].includes(gradeNum) ? gradeNum : 1
+        });
+      });
+      return parsed;
+    }
+
+    // 初期化＆イベント設定
+    window.addEventListener('DOMContentLoaded', () => {
+      loadSavedData();
+      updateStatsBadges();
+      renderCountdown();
+
+      // カウントダウン設定パネル開閉
+      const countdownPanel = document.getElementById('countdown-panel');
+      document.getElementById('toggle-countdown-edit').addEventListener('click', () => {
+        countdownPanel.classList.toggle('hidden');
+      });
+      document.getElementById('cancel-countdown-btn').addEventListener('click', () => {
+        countdownPanel.classList.add('hidden');
+      });
+      document.getElementById('save-countdown-btn').addEventListener('click', () => {
+        const name = document.getElementById('test-name-input').value.trim();
+        const date = document.getElementById('test-date-input').value;
+        if (!date) {
+          showToast('テスト日を選択してください');
+          return;
+        }
+        countdownData = { name: name || '定期テスト', date };
+        localStorage.setItem(KEYS.COUNTDOWN, JSON.stringify(countdownData));
+        renderCountdown();
+        countdownPanel.classList.add('hidden');
+        showToast('目標テスト日を保存しました');
+      });
+      document.getElementById('clear-countdown-btn').addEventListener('click', () => {
+        countdownData = null;
+        localStorage.removeItem(KEYS.COUNTDOWN);
+        renderCountdown();
+        countdownPanel.classList.add('hidden');
+        showToast('目標テスト日の設定を解除しました');
+      });
+
+      // テスト開始
+      document.getElementById('start-btn').addEventListener('click', () => startQuiz());
+
+      // 発音ボタン
+      document.getElementById('speak-btn').addEventListener('click', () => {
+        speakEnglish(quizQueue[currentIndex].en);
+      });
+      document.getElementById('feedback-speak-btn').addEventListener('click', () => {
+        speakEnglish(quizQueue[currentIndex].en);
+      });
+
+      // スペル解答＆ヒント
+      document.getElementById('submit-spelling-btn').addEventListener('click', handleSpellingAnswer);
+      document.getElementById('hint-btn').addEventListener('click', () => {
+        const word = quizQueue[currentIndex].en.trim();
+        const hintEl = document.getElementById('hint-text');
+        const masked = word[0] + ' ' + Array(Math.max(0, word.length - 1)).fill('_').join(' ');
+        hintEl.textContent = `ヒント： ${masked} （${word.length}文字）`;
+        hintEl.classList.remove('hidden');
+        document.getElementById('spelling-input').focus();
+      });
+
+      // スキップ・次へ・中断・戻る
+      document.getElementById('skip-btn').addEventListener('click', handleSkip);
+      document.getElementById('next-btn').addEventListener('click', () => {
+        if (currentIndex + 1 < quizQueue.length) {
+          currentIndex += 1;
+          renderQuestion();
+        } else {
+          showResults();
+        }
+      });
+      document.getElementById('quit-quiz-btn').addEventListener('click', () => {
+        showScreen('screen-setup');
+      });
+      document.getElementById('back-setup-btn').addEventListener('click', () => {
+        showScreen('screen-setup');
+      });
+
+      // キーボードショートカット（1〜4キーで選択、Enterキーで解答／次へ）
+      window.addEventListener('keydown', (e) => {
+        if (document.getElementById('screen-quiz').classList.contains('hidden')) return;
+
+        if (!isAnswered && currentQuestionMode === 'en2ja' && ['1', '2', '3', '4'].includes(e.key)) {
+          const idx = parseInt(e.key, 10) - 1;
+          const btns = document.querySelectorAll('.choice-btn');
+          if (btns[idx]) btns[idx].click();
+        } else if (e.key === 'Enter') {
+          if (!isAnswered && currentQuestionMode === 'ja2en') {
+            e.preventDefault();
+            handleSpellingAnswer();
+          } else if (isAnswered) {
+            e.preventDefault();
+            document.getElementById('next-btn').click();
+          }
+        }
+      });
+
+      // 苦手単語CSVエクスポート
+      document.getElementById('export-weak-btn').addEventListener('click', () => {
+        const list = Object.values(weakWordsMap);
+        if (list.length === 0) {
+          showToast('現在記録されている苦手単語はありません');
+          return;
+        }
+        const rows = ['en,ja,grade', ...list.map((w) => `${w.en},${w.ja},${w.grade || 1}`)];
+        const blob = new Blob(['\uFEFF' + rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'kumpu_weak_words.csv';
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('苦手単語をCSVファイルで保存しました');
+      });
+
+      // カスタムCSVインポート
+      document.getElementById('csv-file-input').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const imported = parseCsvText(ev.target.result);
+          if (imported.length === 0) {
+            showToast('有効な単語データが見つかりませんでした（en,ja,grade形式）');
+            return;
+          }
+          vocabList = imported;
+          localStorage.setItem(KEYS.CUSTOM_VOCAB, JSON.stringify(vocabList));
+          updateStatsBadges();
+          showToast(`${imported.length}語の単語リストを読み込みました`);
+        };
+        reader.readAsText(file, 'UTF-8');
+        e.target.value = '';
+      });
+
+      // 全データリセットモーダル
+      const confirmModal = document.getElementById('confirm-modal');
+      document.getElementById('reset-all-btn').addEventListener('click', () => {
+        confirmModal.classList.remove('hidden');
+        confirmModal.classList.add('flex');
+      });
+      document.getElementById('confirm-cancel-btn').addEventListener('click', () => {
+        confirmModal.classList.add('hidden');
+        confirmModal.classList.remove('flex');
+      });
+      document.getElementById('confirm-ok-btn').addEventListener('click', () => {
+        localStorage.removeItem(KEYS.CUSTOM_VOCAB);
+        localStorage.removeItem(KEYS.WEAK_WORDS);
+        localStorage.removeItem(KEYS.COUNTDOWN);
+        vocabList = [...DEFAULT_VOCAB];
+        weakWordsMap = {};
+        countdownData = null;
+        updateStatsBadges();
+        renderCountdown();
+        confirmModal.classList.add('hidden');
+        confirmModal.classList.remove('flex');
+        showToast('保存データを初期状態にリセットしました');
+      });
+    });
+  </script>
+</body>
+</html>
